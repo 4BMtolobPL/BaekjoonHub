@@ -42,7 +42,9 @@ function toFirefoxManifest(manifest) {
 function buildFirefox() {
   const list = releaseZipList();
   const zipped = releaseZipFilter(list);
-  fs.rmSync(OUT_DIR, { recursive: true, force: true });
+  // 폴더 자체는 두고 안만 비운다. 폴더를 지우면 web-ext run 이 지켜보던 폴더를 잃어 다시 빌드해도 확장을 새로 싣지 않는다.
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  for (const entry of fs.readdirSync(OUT_DIR)) fs.rmSync(path.join(OUT_DIR, entry), { recursive: true, force: true });
   for (const item of list.include) {
     const from = path.join(ROOT, item);
     if (!fs.existsSync(from)) throw new Error(`${item} 이 없다 (dist/ 는 npm run build 가 만든다)`);
@@ -56,7 +58,6 @@ function buildFirefox() {
     });
   }
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
-  fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.writeFileSync(path.join(OUT_DIR, 'manifest.json'), `${JSON.stringify(toFirefoxManifest(manifest), null, 2)}\n`);
 }
 
