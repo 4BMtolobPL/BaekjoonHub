@@ -5,6 +5,9 @@
   "private": true,
   "scripts": {
     "build": "esbuild scripts/authorize.js scripts/background.js scripts/baekjoon/baekjoon.js scripts/programmers/programmers.js scripts/swexpertacademy/swexpertacademy.js scripts/jungol/jungol.js scripts/doj/doj.js scripts/leetcode/leetcode.js scripts/codeforces/codeforces.js popup.js welcome.js baekjoon=css/baekjoon/inject.css programmers=css/programmers/inject.css swexpertacademy=css/swexpertacademy/inject.css jungol=css/jungol/inject.css doj=css/doj/inject.css leetcode=css/leetcode/inject.css codeforces=css/codeforces/inject.css --bundle --format=iife --charset=utf8 --outdir=dist --entry-names=[name] --log-level=warning",
+    "build:firefox": "npm run build && node tools/firefox.js",
+    "lint:firefox": "npm run build:firefox && npx --yes web-ext@10.9.0 lint -s build/firefox",
+    "start:firefox": "npm run build:firefox && npx --yes web-ext@10.9.0 run -s build/firefox",
     "pretest": "npm run build",
     "test": "node --test"
   },

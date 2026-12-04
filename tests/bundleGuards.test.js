@@ -15,6 +15,7 @@ const crypto = require('node:crypto');
 const vm = require('node:vm');
 const esbuild = require('esbuild');
 const { source, IMPORT_LINE, EXPORT_LINE } = require('./helpers/source.js');
+const { releaseZipList, releaseZipFilter } = require('../tools/firefox.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -105,16 +106,6 @@ function pageScripts(page) {
   return Array.from(read(page).matchAll(/<script[^>]*\ssrc="([^"]+)"/g), (match) => match[1]);
 }
 
-/** release.yml 의 zip 줄에서 포함 경로와 -x 제외 패턴을 읽는다 */
-function releaseZipList() {
-  const line = read('.github/workflows/release.yml').split(/\r?\n/).find((text) => /^\s*zip -r /.test(text));
-  assert.ok(line, 'release.yml 에 "zip -r" 줄이 없다');
-  const unquote = (text) => text.replace(/^["']|["']$/g, '');
-  const args = line.replace(/\$\{\{[^}]*\}\}/g, '').trim().split(/\s+/).slice(3).map(unquote); // zip -r <zip 이름> 뒤
-  const at = args.indexOf('-x');
-  return { include: at < 0 ? args : args.slice(0, at), exclude: at < 0 ? [] : args.slice(at + 1) };
-}
-
 describe('manifest 와 번들', () => {
   test('페이지 컨텍스트 스크립트(statusrefresh.js, submitfilter.js)는 BOJ 출처에만 웹 접근 가능으로 열고, 콘텐츠 스크립트에는 "world" 키가 없다', () => {
     for (const file of PAGE_SCRIPTS) {
@@ -152,9 +143,9 @@ describe('manifest 와 번들', () => {
   });
 
   test('릴리스 zip 의 포함 목록(release.yml)에 manifest 와 확장 페이지가 가리키는 파일이 모두 들어 있고, 번들한 소스는 없다', () => {
-    const { include, exclude } = releaseZipList();
-    const excluded = exclude.map((pattern) => new RegExp(`^${pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`));
-    const zipped = (file) => include.some((item) => file === item || file.startsWith(`${item}/`)) && !excluded.some((pattern) => pattern.test(file));
+    const list = releaseZipList();
+    const { include } = list;
+    const zipped = releaseZipFilter(list);
     for (const item of include) assert.ok(fs.existsSync(path.join(ROOT, item)), `포함 목록의 ${item} 이 없다 (zip 은 없는 경로를 경고만 하고 넘어간다)`);
     for (const file of referencedFiles()) assert.ok(zipped(file), `${file} 이 릴리스 zip 에 들어가지 않는다. release.yml 의 zip 줄에 더한다`);
     // css/ 에서 manifest 와 확장 페이지가 직접 가리키지 않는 파일은 dist/<플랫폼>.css 에 번들되는 소스다

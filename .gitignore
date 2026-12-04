@@ -5,3 +5,4 @@ dist
 _metadata
 .orchestration/
 .idea
+build
