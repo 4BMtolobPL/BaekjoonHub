@@ -27,6 +27,12 @@
           </div>
         </div>
 
+        <!-- 사이트 권한이 꺼져 있을 때만 보인다 (Firefox 는 사용자가 사이트 권한을 끌 수 있다) -->
+        <div id="perm_row" class="onboarding" hidden>
+          <p id="perm_text" data-i18n="popup.perm.text">BaekjoonHub can't access some sites, so it can't upload from them.</p>
+          <button id="perm_action" class="ui primary button" data-i18n="popup.perm.action">Allow site access</button>
+        </div>
+
         <!-- 기능 on/off -->
         <div id="toggle_row">
           <span id="toggle_label" data-i18n="popup.toggle.label">Auto upload</span>

@@ -4,6 +4,7 @@
 // 소스와 dist/ 번들은 Chrome 과 같고, 다른 것은 manifest 뿐이다.
 // - Firefox 는 서비스 워커 백그라운드(background.service_worker)를 지원하지 않아 이벤트 페이지(background.scripts)로 싣는다.
 // - Firefox 는 확장 id 를 browser_specific_settings.gecko.id 로 고정한다 (없으면 임시 로드마다 id 가 바뀐다).
+// - content script 를 싣는 사이트도 host_permissions 에 넣는다 (팝업이 꺼진 사이트 권한을 다시 요청한다).
 // 담는 파일은 릴리스 zip 과 같다: .github/workflows/release.yml 의 zip 줄을 읽는다 (tests/bundleGuards.test.js 도 같은 줄을 읽는다).
 
 const fs = require('node:fs');
@@ -34,6 +35,9 @@ function releaseZipFilter({ include, exclude }) {
 function toFirefoxManifest(manifest) {
   const firefox = structuredClone(manifest);
   firefox.background = { scripts: [manifest.background.service_worker] };
+  // Firefox 는 permissions.request 로 host_permissions 에 있는 출처만 다시 요청할 수 있다. 사용자가 끈 사이트를
+  // 팝업에서 다시 허용받을 수 있게 content script 를 싣는 사이트도 넣는다 (Chrome 은 그 사이트를 설치할 때 이미 허용한다).
+  firefox.host_permissions = [...new Set([...manifest.host_permissions, ...manifest.content_scripts.flatMap((entry) => entry.matches)])];
   firefox.browser_specific_settings = { gecko: { id: GECKO_ID, strict_min_version: MIN_FIREFOX } };
   return firefox;
 }

@@ -110,6 +110,8 @@ export const I18N = (() => {
       'popup.settings': 'Settings',
       'popup.wantMore': 'Want more features?',
       'popup.requestFeature': 'Request a feature!',
+      'popup.perm.text': "BaekjoonHub can't access some sites, so it can't upload from them.",
+      'popup.perm.action': 'Allow site access',
 
       // popup.js dynamic messages
       'popup.yourRepo': 'Your Repo:',
@@ -224,6 +226,8 @@ export const I18N = (() => {
       'popup.settings': '설정',
       'popup.wantMore': '더 많은 기능을 원하시나요?',
       'popup.requestFeature': '기능을 요청하세요!',
+      'popup.perm.text': '접근 권한이 없는 사이트가 있어 그 사이트에서는 업로드할 수 없어요.',
+      'popup.perm.action': '사이트 접근 허용',
 
       // popup.js dynamic messages
       'popup.yourRepo': '연결된 저장소:',

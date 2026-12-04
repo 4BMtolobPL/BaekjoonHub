@@ -54,6 +54,25 @@ chrome.storage.local.get(['BaekjoonHub_token', 'mode_type', 'BaekjoonHub_hook'],
   xhr.send();
 });
 
+/* 확장이 닿는 사이트: GitHub·solved.ac(host_permissions)와 content script 를 싣는 사이트.
+   Firefox 는 사용자가 사이트 권한을 끌 수 있고, 꺼진 사이트에서는 content script 와 GitHub 요청이 조용히 멈춘다.
+   Chrome 은 설치할 때 모두 허용하므로 사용자가 사이트 접근을 제한하지 않았다면 안내가 보이지 않는다. */
+const manifest = chrome.runtime.getManifest();
+const SITE_ORIGINS = [...new Set([...manifest.host_permissions, ...manifest.content_scripts.flatMap((entry) => entry.matches)])];
+
+function checkSitePermissions() {
+  chrome.permissions.contains({ origins: SITE_ORIGINS }, (granted) => {
+    el('perm_row').hidden = granted;
+  });
+}
+
+/* Firefox 는 권한 요청 창을 띄우면서 팝업을 닫는다. 다시 열면 위의 확인이 다시 돈다. */
+el('perm_action').addEventListener('click', () => {
+  chrome.permissions.request({ origins: SITE_ORIGINS }, () => checkSitePermissions());
+});
+
+checkSitePermissions();
+
 function showToggleState() {
   I18N.bind(el('toggle_state'), toggle.checked ? 'popup.toggle.on' : 'popup.toggle.off', null, 'text');
 }
