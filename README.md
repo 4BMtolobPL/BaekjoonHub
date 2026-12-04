@@ -127,6 +127,15 @@
   <li>같은 문제를 다시 풀 때 서로 다른 풀이를 <code>이름_002.py</code>, <code>이름_003.py</code> 처럼 번호를 붙여 파일로 모두 남기는 옵션이 있습니다. (업로드 설정에서 켤 수 있으며 기본값은 꺼짐, 똑같은 코드는 다시 올리지 않습니다)</li>
   <li>이후 제출화면이 감지되면 자동으로 업로드됩니다.</li>
 </ol>
+
+### Firefox에서 사용하기 (개발 중)
+
+Firefox 버전은 아직 스토어에 없어 소스에서 빌드해 임시로 불러옵니다. Firefox 128 이상이 필요합니다.
+
+1. `npm ci`로 의존성을 설치하고 `npm run build:firefox`를 실행합니다. `build/firefox/`에 확장 폴더가 만들어집니다.
+2. Firefox 주소창에 `about:debugging#/runtime/this-firefox`를 열고 "임시 부가 기능 로드"에서 `build/firefox/manifest.json`을 고릅니다. 또는 `npm run start:firefox`로 확장을 넣은 Firefox 창을 엽니다.
+3. 임시로 불러온 확장은 Firefox를 다시 켜면 사라집니다. 그때는 2번을 다시 합니다.
+4. 백준허브 아이콘을 눌렀을 때 사이트 접근 허용 버튼이 보이면 눌러서 권한을 허용합니다. Firefox에서는 사이트 권한을 끌 수 있고, 꺼진 사이트에서는 업로드되지 않습니다.
 <br />
 <br />
 
