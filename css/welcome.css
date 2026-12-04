@@ -46,6 +46,7 @@ html.dark body {
   font-weight: 700;
   margin-bottom: 8px;
   text-align: center;
+  white-space: nowrap; /* Firefox 는 "/" 뒤에서 줄을 바꿀 수 있어 로고가 두 줄이 된다 */
 }
 
 .text-brand { color: #0078c3; }

@@ -1,3 +1,10 @@
+/* semantic.min.css 의 .ui.grid{margin-bottom:-1rem} 를 되돌린다. 그리드가 body 아래로 1rem 삐져나오는데,
+   Firefox 는 팝업 높이를 body 높이로 잡아 삐져나온 부분이 스크롤로 넘친다 (Chrome 은 넘친 부분까지 창을 키운다).
+   선택자가 semantic 의 .ui.grid 보다 구체적이라 semantic 이 뒤에 실려도 이긴다. */
+body > .ui.grid {
+  margin-bottom: 0;
+}
+
 body {
   width: 350px;
   background-color: white !important;
